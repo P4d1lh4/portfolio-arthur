@@ -2,7 +2,7 @@
 // LanguageContext under projects.items[slug]. Only status === 'published' is rendered.
 //
 // To add a screenshot: drop the file in public/projects/<slug>/ and set `image` to the
-// path relative to public/projects/ (e.g. 'portal-professor/dashboard.png').
+// path relative to public/projects/ (e.g. 'readmissao-sus/hospitais.png').
 // `image`   -> card thumbnail + hero of the detail page (16:10, 1600x1000).
 // `gallery` -> the OTHER shots, shown on the detail page only. Captions are optional and
 //              live in LanguageContext under projects.shots, keyed by the same path.
@@ -11,26 +11,26 @@
 
 export const projects = [
   {
-    slug: 'portal-professor',
+    slug: 'readmissao-sus',
     status: 'published',
     featured: true,
     year: '2026',
-    image: 'portal-professor/notas.png',
-    gallery: ['portal-professor/dashboard.png'],
-    repoUrl: 'https://github.com/P4d1lh4/Portal-Professor',
-    demoUrl: 'https://portalprofessor.vercel.app',
-    tech: ['React', 'TypeScript', 'Vite', 'FastAPI', 'Supabase', 'JWT', 'Docker', 'GitHub Actions'],
+    image: 'readmissao-sus/hospitais.png',
+    gallery: [],
+    repoUrl: 'https://github.com/P4d1lh4/readmissao-sus',
+    demoUrl: null,
+    tech: ['Python', 'DuckDB', 'SQL', 'XGBoost', 'scikit-learn', 'FHIR R4', 'FastAPI', 'Streamlit', 'Docker', 'pytest'],
   },
   {
-    slug: 'e-do',
+    slug: 'farmacovigilancia',
     status: 'published',
     featured: true,
     year: '2026',
-    image: null,
-    gallery: [],
-    repoUrl: null, // repositório privado da equipe (TeleClinic)
+    image: 'farmacovigilancia/painel.png',
+    gallery: ['farmacovigilancia/forest-plot.png'],
+    repoUrl: 'https://github.com/P4d1lh4/farmacovigilancia',
     demoUrl: null,
-    tech: ['Python', 'FastAPI', 'Pydantic', 'RapidFuzz', 'Google Gemini API', 'Docker', 'pytest'],
+    tech: ['Python', 'DuckDB', 'SQL', 'Parquet', 'RapidFuzz', 'RxNav API', 'Streamlit', 'pytest'],
   },
   {
     slug: 'nielsen-analytics',
@@ -44,15 +44,15 @@ export const projects = [
     tech: ['TypeScript', 'Playwright', 'Anthropic API', 'Zod', 'Commander', 'Prisma', 'Docker'],
   },
   {
-    slug: 'mirai',
+    slug: 'health-project',
     status: 'published',
     featured: false,
-    year: null,
-    image: 'mirai/chat.png',
-    gallery: [],
-    repoUrl: 'https://github.com/P4d1lh4/Mirai-Compra-Inteligente',
+    year: '2026',
+    image: 'health-project/panorama.png',
+    gallery: ['health-project/desempenho.png'],
+    repoUrl: 'https://github.com/P4d1lh4/health-project',
     demoUrl: null,
-    tech: ['Next.js', 'React', 'FastAPI', 'Python', 'Tailwind CSS', 'SQLite', 'Docker', 'Groq API', 'SerpApi'],
+    tech: ['Python', 'scikit-learn', 'XGBoost', 'SHAP', 'FastAPI', 'Streamlit', 'pytest'],
   },
 
   {

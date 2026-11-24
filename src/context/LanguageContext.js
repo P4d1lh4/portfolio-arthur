@@ -93,114 +93,183 @@ export const translations = {
       moreBtn: 'Ver GitHub',
       // Legendas das imagens, indexadas pelo caminho em public/projects/.
       shots: {
-        'portal-professor/notas.png': 'Lançamento de notas e faltas, com edição inline na grade e status calculado por aluno.',
-        'portal-professor/dashboard.png': 'Dashboard do coordenador: métricas do período, distribuição de notas e aproveitamento por módulo.',
+        'readmissao-sus/hospitais.png': 'Razão observado/esperado de readmissão por hospital, com IC 95%: laranja acima do esperado, cinza compatível.',
+        'farmacovigilancia/painel.png': 'Painel de sinais: PTs da semaglutida com casos, PRR, ROR, intervalos de 95% e χ².',
+        'farmacovigilancia/forest-plot.png': 'Forest plot em escala log com os 20 PTs mais notificados e o IC 95% de cada PRR.',
+        'health-project/panorama.png': 'Aba Panorama: indicadores da coorte e taxa de readmissão por internações anteriores e por destino da alta.',
+        'health-project/desempenho.png': 'Aba Desempenho: métricas no teste, faixas de risco, calibração e comparação dos modelos.',
         'nielsen-analytics/dashboard.png': 'Relatório gerado pelo CLI: violações por passo, severidade e a evidência capturada pelo Playwright.',
         'nielsen-analytics/achados.png': 'Lista de violações de um passo: heurística de Nielsen, severidade, seletor do elemento e o trecho de código sugerido para corrigir.',
-        'mirai/chat.png': 'Conversa com a IA montando uma cesta dentro do orçamento, com a justificativa de cada produto.',
         'entregadores/dashboard.png': 'Dashboard da operação: total de entregas, taxa de sucesso, tempo médio e os entregadores com melhor aproveitamento.',
         'entregadores/mapa.png': 'Heat map das rotas em Leaflet: coletas, entregas e densidade por distrito postal de Dublin.',
       },
       items: {
-        'portal-professor': {
-          category: 'Full-stack · Web app',
-          title: 'Portal do Professor',
+        'readmissao-sus': {
+          category: 'Dados · Machine Learning · Saúde',
+          title: 'Readmissão SUS',
           description:
-            'Sistema acadêmico para gestão de alunos, disciplinas, notas e faltas, com três perfis de acesso (admin, coordenador e professor).',
+            'Previsão de readmissão hospitalar não planejada em 30 dias com 940 mil altas públicas do SIH/SUS de Pernambuco, comparação de hospitais com ajuste de risco e Sumário de Alta em FHIR no padrão da RNDS.',
           highlights: [
-            'Três perfis de acesso com permissões distintas',
-            'Autenticação JWT + Row-Level Security no Supabase',
-            '157 testes automatizados (pytest) e CI com GitHub Actions',
-            'Deploy com Docker Compose e demo ao vivo na Vercel',
+            'ROC-AUC 0,79 em um ano que o modelo não viu (2024)',
+            'Investigação de vazamento: o 0,84 inicial era bom demais',
+            'Sumário de Alta em FHIR R4 validado com o validador da HL7',
+            '180 testes com pytest e decisões de método documentadas',
           ],
           detail: {
             tagline:
-              'Reconstrução de um sistema acadêmico legado em Flask, SQLite e Bootstrap, agora com React, FastAPI e Postgres, e com autorização em duas camadas.',
+              'Dados públicos do SUS, sem CPF nem CNS: achar a mesma pessoa entre internações, prever quem volta ao hospital e entregar o resultado num documento FHIR.',
             summary: [
-              'O Portal nasceu de um sistema que a instituição já usava, escrito em Flask com SQLite e Bootstrap 5. A proposta foi refazer a base sem perder as regras de negócio: React com TypeScript no front, FastAPI no back e Supabase (PostgreSQL) no banco.',
-              'São três perfis com escopos diferentes. O admin gerencia usuários, períodos e vê o log de auditoria. O coordenador cuida dos módulos, alunos e importações do período. O professor enxerga apenas os próprios módulos. Cada papel tem seu conjunto de rotas, e a diferença entre eles é garantida no servidor, não só na interface.',
+              'O projeto baixa as AIHs reduzidas do SIH/SUS de Pernambuco (2023 e 2024) direto do FTP do DATASUS e monta uma base de 940.139 altas. Delas, 5,5% voltam ao hospital sem planejamento em até 30 dias. O modelo treina com as altas de 2023 e é testado nas 420.746 de 2024, como seria em uso.',
+              'O primeiro resultado foi ROC-AUC 0,84, alto demais para o problema. Investiguei e o excesso vinha de voltas programadas (quimioterapia, cirurgia em etapas) e de AIHs administrativas do mesmo hospital. Tirei esses casos do alvo e o número caiu para 0,79: o resultado honesto. É a segunda versão do Health-Project, agora com dados brasileiros e interoperabilidade.',
             ],
             how: [
               {
-                t: 'Login pelo Supabase Auth',
-                d: 'A autenticação acontece no Supabase. O token JWT volta para o front e acompanha toda chamada à API.',
+                t: 'Dados do DATASUS',
+                d: 'O SIH-RD é baixado do FTP, lido com pyreaddbc, guardado em Parquet e montado num banco DuckDB com SQL versionado: staging, internações, coorte, episódios e atributos.',
               },
               {
-                t: 'Validação do token no servidor',
-                d: 'O FastAPI valida a assinatura do JWT a cada request usando o JWKS do Supabase (RS256 e ES256, com HS256 mantido por compatibilidade). Nenhum dado é servido só porque o front pediu.',
+                t: 'Linkage sem identificador',
+                d: 'A base pública não tem CPF nem CNS. A mesma pessoa é achada por uma chave determinística (nascimento, sexo, CEP e município), guardada só como hash SHA-256 com sal. As colisões são medidas e marcadas.',
               },
               {
-                t: 'Autorização em duas camadas',
-                d: 'Uma dependência do FastAPI barra o papel errado antes do handler rodar. Abaixo dela, o Row Level Security do Postgres barra de novo, agora no banco. Um professor que passasse da primeira camada continuaria sem ler dados de outro módulo.',
+                t: 'Modelo com validação temporal',
+                d: 'Logistic Regression, Random Forest e XGBoost, com validação cruzada agrupada por pessoa. O XGBoost venceu e ficou calibrado, com erro médio de 0,4 ponto percentual. A investigação de vazamento roda a cada treino.',
               },
               {
-                t: 'Escrita direta fechada',
-                d: 'A última migration revoga escrita via PostgREST para as roles anon e authenticated. Toda alteração passa pelo backend, que usa a service role key e nunca a expõe ao cliente.',
+                t: 'Hospitais com ajuste de risco',
+                d: 'Um modelo sem o hospital calcula quantas readmissões cada um teria com pacientes de perfil parecido. Dos 193 hospitais com pelo menos 100 altas, 28 ficam acima do esperado e 39 abaixo, com IC 95%.',
               },
               {
-                t: 'Cache e formulários no front',
-                d: 'O TanStack Query cuida de cache, invalidação e refetch das listas. Os formulários usam React Hook Form com schema Zod, então nota fora do intervalo nem chega a sair do navegador.',
+                t: 'Sumário de Alta em FHIR',
+                d: 'Cada alta vira um Bundle FHIR R4 com os perfis da RNDS e da SES-GO. Uma API em FastAPI devolve o documento junto com o risco. Nada é enviado à RNDS: a validação é local, com o validador oficial da HL7 em Docker.',
               },
             ],
             stack: [
               {
-                g: 'Front-end',
-                items: [
-                  { n: 'React 18 + TypeScript', d: 'SPA com rotas lazy e uma rota protegida por papel.' },
-                  { n: 'Vite', d: 'Dev server e build.' },
-                  { n: 'Tailwind + shadcn/ui', d: 'Base dos componentes de interface.' },
-                  { n: 'TanStack Query v5', d: 'Cache de servidor, invalidação e refetch.' },
-                  { n: 'React Hook Form + Zod', d: 'Validação de formulário no cliente.' },
-                  { n: 'Recharts', d: 'Gráfico de distribuição de notas do dashboard.' },
-                ],
-              },
-              {
-                g: 'Back-end',
-                items: [
-                  { n: 'FastAPI 0.115', d: 'API REST com Swagger gerado em /api/docs.' },
-                  { n: 'Pydantic v2', d: 'Schemas de entrada e saída, arredondamento e clamp de nota.' },
-                  { n: 'supabase-py 2.8', d: 'Acesso ao Postgres e à Admin API.' },
-                  { n: 'JWT via JWKS', d: 'Validação de assinatura por chave pública, a cada request.' },
-                ],
-              },
-              {
                 g: 'Dados',
                 items: [
-                  { n: 'Supabase PostgreSQL', d: 'Banco e autenticação.' },
-                  { n: 'Row Level Security', d: 'Policies granulares por papel em todas as tabelas.' },
-                  { n: '11 migrations SQL', d: 'Schema, RLS, atestados, faltas, auditoria, RPC transacional, CHECK constraints e índices de busca.' },
+                  { n: 'DuckDB + SQL', d: 'Banco local com o SQL versionado de cada etapa.' },
+                  { n: 'Parquet + pyreaddbc', d: 'Leitura dos .dbc do DATASUS e armazenamento colunar.' },
                 ],
               },
               {
-                g: 'Qualidade e deploy',
+                g: 'Modelo',
                 items: [
-                  { n: 'pytest 8.3', d: '157 testes no backend, distribuídos em 26 arquivos.' },
-                  { n: 'vitest', d: 'Testes do front.' },
-                  { n: 'GitHub Actions', d: 'CI com cobertura mínima de 50%.' },
-                  { n: 'Docker Compose', d: 'Sobe front e back juntos para rodar local.' },
+                  { n: 'scikit-learn + XGBoost', d: 'Três candidatos, validação cruzada agrupada e validação temporal.' },
+                  { n: 'Importância por permutação', d: 'Mostra quais atributos carregam o sinal.' },
+                ],
+              },
+              {
+                g: 'Interoperabilidade',
+                items: [
+                  { n: 'FHIR R4', d: 'Perfis da RNDS e o sumario-alta da SES-GO.' },
+                  { n: 'Validador HL7 em Docker', d: 'Versão e digest fixos, sem instalar Java no Windows.' },
+                ],
+              },
+              {
+                g: 'Serviço e qualidade',
+                items: [
+                  { n: 'FastAPI', d: 'Sumário de Alta com a probabilidade de readmissão.' },
+                  { n: 'Streamlit + Plotly', d: 'Razão observado/esperado por hospital.' },
+                  { n: 'pytest', d: '180 testes, mais os de integração com o validador.' },
                 ],
               },
             ],
             build: [
               {
-                t: 'Modelagem do banco e das permissões',
-                d: 'Onze migrations versionadas, da criação do schema até o fechamento da escrita direta. As policies de RLS são granulares por papel, não um using(true) de fachada.',
+                t: 'Desconfiei do número bom',
+                d: 'ROC-AUC acima de 0,80 é tratado como suspeita. Testei atributo por atributo e grupo por grupo até achar a origem, e mudei a definição do alvo em vez de esconder o problema.',
               },
               {
-                t: 'API com autorização testada',
-                d: 'Escrevi os routers de usuários, períodos, módulos, alunos, notas, frequência, atestados, relatórios, exportação e auditoria, junto com os testes que provam o isolamento: professor não lê aluno de outro módulo, request sem token responde 403 e token inválido responde 401.',
+                t: 'Registrei cada decisão',
+                d: 'Linkage, perfil FHIR, AIHs contíguas, voltas programadas e ajuste de risco viraram decisões numeradas em docs/decisoes.md, com os números antes e depois.',
               },
               {
-                t: 'Regra de nota e classificação',
-                d: 'Cálculo da média final e a classificação em aprovado, recuperação ou reprovado por faltas, com testes cobrindo os valores de fronteira.',
+                t: 'Protegi o dado',
+                d: 'Chave só como hash com sal, nenhum dado bruto no git e nenhuma previsão por paciente gravada. Paciente e profissional do FHIR são sintéticos.',
               },
               {
-                t: 'Importação de CSV que aguenta arquivo real',
-                d: 'Parser tolerante a BOM, ponto e vírgula e Latin-1, com dry run antes de gravar. Na exportação eu neutralizo fórmulas, para o arquivo não virar CSV injection quando alguém abre no Excel.',
+                t: 'Escrevi as limitações',
+                d: 'O README diz o que o modelo não vê (gravidade clínica, internações fora do SUS) e por que a tabela de hospitais aponta onde olhar, não um ranking de qualidade.',
+              },
+            ],
+          },
+        },
+        farmacovigilancia: {
+          category: 'Dados · Saúde · Estatística',
+          title: 'Farmacovigilância de GLP-1',
+          description:
+            'Detecção de sinais de eventos adversos dos agonistas de GLP-1 (semaglutida, tirzepatida e outros) em 1,5 milhão de notificações do FAERS, a base da FDA, com PRR, ROR e um painel em Streamlit.',
+          highlights: [
+            '1,5 milhão de casos deduplicados em 4 trimestres do FAERS',
+            'Nome de medicamento em texto livre normalizado (0,0019% sem mapa)',
+            'PRR, ROR e χ² em SQL no DuckDB, conferidos contra o SciPy',
+            'Recupera sinais conhecidos, como pancreatite e eventos GI',
+          ],
+          detail: {
+            tagline:
+              'Que pares medicamento–evento aparecem nas notificações mais do que o esperado? E o método recupera o que já se sabe sobre os GLP-1?',
+            summary: [
+              'O FAERS reúne as notificações espontâneas de eventos adversos recebidas pela FDA. O projeto baixa quatro trimestres (2025Q4 a 2026Q3), deduplica os casos, normaliza o nome dos medicamentos e calcula medidas de desproporcionalidade para cada par princípio ativo e evento.',
+              'Na saída, náusea, vômito, constipação, colelitíase e pancreatite aparecem como sinal para a semaglutida, o que bate com o conhecido. O projeto fala sempre em sinal, nunca em causa ou risco: notificação espontânea não mede incidência.',
+            ],
+            how: [
+              {
+                t: 'Pipeline em etapas',
+                d: 'Download, ingestão, deduplicação, normalização, sinais e relatório são comandos separados. Cada um lê a saída do anterior e pode rodar de novo sem efeito colateral.',
               },
               {
-                t: 'Interface por papel',
-                d: 'Sidebar, rotas protegidas e as telas de lançamento de notas e chamada, com edição inline na grade em vez de um formulário por aluno.',
+                t: 'Deduplicação',
+                d: 'O mesmo caso aparece em vários trimestres. Fica a maior versão de cada caseid, com desempate definido, e saem os casos que a FDA apagou. De 1.514.612 casos distintos sobram 1.510.804, um por linha.',
+              },
+              {
+                t: 'Normalização do medicamento',
+                d: 'O nome vem em texto livre. Regras por radical e marca resolvem quase tudo, a API RxNav da NLM entra para o resto e o RapidFuzz pega erros de digitação. Das 212 mil linhas candidatas, sobram 4 sem princípio ativo.',
+              },
+              {
+                t: 'Medidas de sinal',
+                d: 'Para cada par, uma tabela 2×2 de casos gera PRR, ROR, intervalos de 95% e χ² com correção de Yates, tudo em SQL no DuckDB. Sinal pelo critério de Evans e pelo IC do ROR.',
+              },
+              {
+                t: 'Números reproduzíveis',
+                d: 'Todo número do README sai de um módulo que o gera e regrava o bloco. Ninguém digita número à mão.',
+              },
+            ],
+            stack: [
+              {
+                g: 'Dados',
+                items: [
+                  { n: 'DuckDB', d: 'Cálculo das tabelas 2×2 e das medidas em SQL.' },
+                  { n: 'Parquet', d: 'Uma tabela por trimestre e a base limpa.' },
+                ],
+              },
+              {
+                g: 'Normalização',
+                items: [
+                  { n: 'RxNav (NLM)', d: 'Resolve o princípio ativo do que as regras não pegaram, com cache.' },
+                  { n: 'RapidFuzz', d: 'Casamento aproximado por token contra nomes e marcas.' },
+                ],
+              },
+              {
+                g: 'Interface e qualidade',
+                items: [
+                  { n: 'Streamlit', d: 'Painel com filtro de sinais e forest plot em escala log.' },
+                  { n: 'pytest + ruff', d: '97 testes com dados pequenos feitos à mão, sem internet.' },
+                ],
+              },
+            ],
+            build: [
+              {
+                t: 'Conferi a estatística',
+                d: 'Os testes calculam PRR, ROR, IC e χ² numa tabela feita à mão e comparam com o SciPy. O programa para se a soma da 2×2 não bater com o universo.',
+              },
+              {
+                t: 'Tratei célula zero sem inventar',
+                d: 'Sem correção de Haldane: o que não é definido fica nulo e conta como "não sinal", em vez de virar um número que parece real.',
+              },
+              {
+                t: 'Listei os vieses',
+                d: 'Notoriedade, efeito Weber, mascaramento e confusão por indicação estão no README, junto com as limitações próprias do projeto.',
               },
             ],
           },
@@ -305,166 +374,74 @@ export const translations = {
             ],
           },
         },
-        'e-do': {
-          category: 'Saúde pública · IA · API',
-          title: 'e-DO — Motor de IA para a Declaração de Óbito digital',
+        'health-project': {
+          category: 'Machine Learning · Saúde',
+          title: 'Health-Project — Readmissão hospitalar',
           description:
-            'Serviço de IA de uma proposta de digitalização da Declaração de Óbito no SUS: busca de códigos CID-11 em linguagem natural, validação da cadeia causal do óbito e assistente clínico com Gemini, expostos em uma API FastAPI.',
+            'Pipeline de machine learning que estima a chance de um paciente com diabetes voltar ao hospital em 30 dias, com API em FastAPI, dashboard em Streamlit e explicação por SHAP.',
           highlights: [
-            'Busca CID-11 em linguagem natural com score de confiança',
-            'Validação da cadeia causal com regras clínicas e biológicas',
-            'Assistente com Gemini para sugerir e explicar códigos',
-            'API FastAPI documentada, com testes em pytest e Docker',
+            '99 mil atendimentos do dataset público da UCI',
+            'Validação cruzada agrupada por paciente, sem vazamento',
+            'Probabilidades calibradas e limiar ligado à capacidade da equipe',
+            'API, dashboard de cinco abas e 49 testes com pytest',
           ],
           detail: {
             tagline:
-              'A Declaração de Óbito no Brasil ainda é papel. Este serviço é a parte que entende o que o médico escreveu e confere se a sequência de causas faz sentido.',
+              'Dos dados brutos até uma decisão que a equipe de alta consegue usar: quem acompanhar, dada a capacidade que ela tem.',
             summary: [
-              'O e-DO é uma proposta de digitalização da Declaração de Óbito para o SUS, construída por uma equipe de três pessoas dentro da TeleClinic, iniciativa própria de projetos para saúde pública. Eu fui responsável pelo serviço de IA: o microsserviço em Python que o back-end consulta para codificar causas de morte e validar a declaração antes de ela seguir.',
-              'O médico escreve "infarto" e recebe o código CID-11 correspondente com um score de confiança. Depois, a cadeia de causas passa por regras estruturais, lógicas e biológicas, e um assistente com Gemini explica o que está inconsistente. A base de códigos usada no desenvolvimento é uma amostra gerada por script, não a tabela oficial completa.',
+              'O projeto usa o dataset Diabetes 130-US hospitals (UCI, 1999–2008): 99.343 atendimentos de 69.990 pacientes. Compara três modelos, escolhe o vencedor por validação cruzada agrupada por paciente e salva o pipeline com o limiar de decisão.',
+              'O XGBoost chegou a ROC-AUC 0,68 no teste, o típico para esta base. O README diz isso com clareza: o modelo ordena o risco, mas cerca de 1 em cada 5 alertas é uma readmissão real. Foi a primeira versão; o Readmissão SUS refaz o problema com dados brasileiros.',
             ],
             how: [
               {
-                t: 'Busca CID-11',
-                d: 'Os códigos são carregados em memória na inicialização e a busca usa RapidFuzz, com mínimo de três caracteres, cinco resultados no máximo e score de 0 a 100. Meta de resposta abaixo de 500 ms, com cache de uma hora para consultas repetidas.',
+                t: 'Coorte e atributos',
+                d: 'Altas por óbito saem da coorte. Diagnósticos viram grupos de CID-9, e a engenharia de atributos é o primeiro passo do pipeline salvo, então treino e inferência usam o mesmo código.',
               },
               {
-                t: 'Validação da cadeia causal',
-                d: 'Cada causa tem um tipo, como imediata ou básica, e um tempo aproximado. O serviço confere a estrutura, a ordem lógica entre as causas e regras biológicas: causa materna em paciente do sexo masculino ou fora do período fértil, idade incompatível com a causa declarada.',
+                t: 'Divisão por paciente',
+                d: 'Nenhum paciente aparece em treino e teste. A seleção usa validação cruzada de 5 folds agrupada por paciente, e o limiar é o que maximiza o F1 nas previsões fora da dobra.',
               },
               {
-                t: 'Assistente com Gemini',
-                d: 'Endpoints para chat, sugestão de CID a partir de uma descrição, validação da cadeia com explicação em texto, interpretação de texto clínico e explicação de um código. Modelo gemini-1.5-flash com temperatura baixa, para resposta previsível.',
+                t: 'API',
+                d: 'POST /predict recebe os dados brutos de um atendimento e devolve a probabilidade e a decisão. Contagem negativa ou campo desconhecido responde 422.',
               },
               {
-                t: 'Contrato de API',
-                d: 'FastAPI com schemas Pydantic para entrada e saída, Swagger gerado automaticamente e endpoints de health, readiness e liveness para orquestração em Kubernetes. Os dois back-ends em Node.js do time consomem esse contrato.',
-              },
-              {
-                t: 'Testes',
-                d: 'Suíte em pytest cobrindo busca, validação, integridade dos dados, cenários de integração e as regras da terceira fase, com cobertura medida.',
+                t: 'Dashboard',
+                d: 'Cinco abas: onde a readmissão se concentra, fatores de risco, desempenho do modelo, limiar e capacidade, e o risco de um paciente com os atributos que mais pesaram.',
               },
             ],
             stack: [
+              {
+                g: 'Modelo',
+                items: [
+                  { n: 'scikit-learn + XGBoost', d: 'Logistic Regression, Random Forest e XGBoost comparados.' },
+                  { n: 'SHAP', d: 'Explicação global e por previsão.' },
+                ],
+              },
               {
                 g: 'Serviço',
                 items: [
-                  { n: 'Python + FastAPI', d: 'API assíncrona com documentação OpenAPI gerada.' },
-                  { n: 'Pydantic', d: 'Validação e serialização de toda entrada e saída.' },
-                  { n: 'RapidFuzz', d: 'Busca fuzzy dos códigos CID-11 em memória.' },
-                  { n: 'Loguru', d: 'Logs estruturados, com nível configurável por ambiente.' },
+                  { n: 'FastAPI', d: 'Endpoint de previsão e health check.' },
+                  { n: 'Streamlit + Altair', d: 'Dashboard com filtros e tabela de dados em cada gráfico.' },
                 ],
               },
               {
-                g: 'IA',
-                items: [
-                  { n: 'Google Gemini API', d: 'Chat, sugestão de CID, validação explicada e interpretação de texto clínico.' },
-                ],
-              },
-              {
-                g: 'Operação',
-                items: [
-                  { n: 'Docker + Docker Compose', d: 'Container com usuário não-root e perfil de desenvolvimento com hot reload.' },
-                  { n: 'Health checks', d: 'Endpoints de readiness e liveness para Kubernetes.' },
-                  { n: 'pytest', d: 'Testes de busca, validação, dados e integração, com cobertura.' },
-                ],
+                g: 'Qualidade',
+                items: [{ n: 'pytest', d: '49 testes com dados sintéticos, sem depender do dataset.' }],
               },
             ],
             build: [
               {
-                t: 'Separei regra de IA',
-                d: 'A validação da cadeia causal é código determinístico com regras explícitas. O Gemini entra depois, para explicar e sugerir, nunca para decidir se a declaração é válida.',
+                t: 'Evitei o vazamento clássico',
+                d: 'O mesmo paciente em treino e teste infla o resultado nesta base. A divisão e a validação são agrupadas por paciente desde o início.',
               },
               {
-                t: 'Mantive a busca em memória',
-                d: 'A tabela de códigos cabe em RAM e a latência importa mais que a flexibilidade de um banco. Carregar no startup e buscar com RapidFuzz atende a meta de 500 ms sem infraestrutura extra.',
+                t: 'Mantive as probabilidades honestas',
+                d: 'Sem peso de classe, para a probabilidade continuar interpretável. Em dez faixas do teste, o previsto fica a menos de 2 pontos do observado.',
               },
               {
-                t: 'Escrevi o contrato antes do consumo',
-                d: 'Os schemas Pydantic e o Swagger foram o acordo com os outros dois desenvolvedores do time. Cada um integrou contra a documentação, sem depender de conversa.',
-              },
-              {
-                t: 'Deixei a base trocável',
-                d: 'A base CID-11 usada é uma amostra gerada por script. O carregador aceita a tabela oficial em CSV quando ela entrar, sem mudar a busca.',
-              },
-            ],
-          },
-        },
-        mirai: {
-          category: 'IA · Full-stack',
-          title: 'Mirai — Assistente de Compras com IA',
-          description:
-            'Personal shopper digital para otimização de compras e gestão financeira: o usuário conversa com uma IA que pesquisa preços em tempo real e monta a “Cesta Inteligente”.',
-          highlights: [
-            'IA conversacional para recomendação de produtos',
-            'Pesquisa de preços em tempo real (SerpApi)',
-            'Cesta Inteligente: criar, salvar e gerir listas',
-            'Back-end em FastAPI com LLM (Groq)',
-          ],
-          detail: {
-            tagline:
-              'Troca o formulário de busca por uma conversa: o usuário diz o que precisa e o orçamento, a IA pesquisa preço real e monta a lista.',
-            summary: [
-              'Em vez de filtrar produto a produto, o usuário descreve a necessidade e o quanto pode gastar. A IA devolve uma lista com a justificativa de cada item, e não apenas o nome do produto.',
-              'O diferencial é a recomendação vir amarrada a preço real. A busca acontece no momento da consulta, então a sugestão não fica presa a um catálogo velho, e o resultado vira uma lista salva, a Cesta Inteligente.',
-            ],
-            how: [
-              {
-                t: 'A conversa no front',
-                d: 'Interface em Next.js e React com Tailwind. O chat ocupa o centro da tela e as recomendações aparecem logo abaixo da resposta, cada produto com o motivo de ter sido escolhido.',
-              },
-              {
-                t: 'Interpretação do pedido',
-                d: 'O back em FastAPI envia a conversa para um LLM hospedado na Groq, que extrai o que o usuário quer, o teto de orçamento e as restrições declaradas.',
-              },
-              {
-                t: 'Preço em tempo real',
-                d: 'Com os itens definidos, a SerpApi busca as ofertas no momento da consulta e devolve o preço que alimenta a recomendação.',
-              },
-              {
-                t: 'Cesta Inteligente',
-                d: 'As listas podem ser criadas, salvas e gerenciadas, com persistência em SQLite.',
-              },
-            ],
-            stack: [
-              {
-                g: 'Front-end',
-                items: [
-                  { n: 'Next.js + React', d: 'Aplicação e roteamento.' },
-                  { n: 'Tailwind CSS', d: 'Estilo e layout da conversa.' },
-                ],
-              },
-              {
-                g: 'Back-end',
-                items: [
-                  { n: 'FastAPI + Python', d: 'API da conversa e da cesta.' },
-                  { n: 'SQLite', d: 'Persistência das listas salvas.' },
-                ],
-              },
-              {
-                g: 'IA e dados',
-                items: [
-                  { n: 'Groq API', d: 'LLM da conversa, escolhido pela latência baixa na resposta.' },
-                  { n: 'SerpApi', d: 'Pesquisa de preço em tempo real.' },
-                ],
-              },
-              {
-                g: 'Infra',
-                items: [{ n: 'Docker', d: 'Empacota front e back para rodar igual em qualquer máquina.' }],
-              },
-            ],
-            build: [
-              {
-                t: 'Desenhei o fluxo de conversa',
-                d: 'A IA faz perguntas de acompanhamento antes de recomendar, para chegar em quantidade, marca e orçamento sem obrigar o usuário a preencher formulário.',
-              },
-              {
-                t: 'Amarrei recomendação a preço',
-                d: 'A resposta do LLM só vira sugestão depois de passar pela busca de preço, para a lista caber no orçamento que o usuário declarou.',
-              },
-              {
-                t: 'Montei a Cesta Inteligente',
-                d: 'A conversa termina em algo que persiste: uma lista salva, editável e recuperável, em vez de uma resposta que some quando a aba fecha.',
+                t: 'Liguei o limiar à operação',
+                d: 'A aba de capacidade responde quantas readmissões a equipe encontra a cada mil altas, dado quantos pacientes ela consegue acompanhar.',
               },
             ],
           },
@@ -709,114 +686,183 @@ export const translations = {
       moreBtn: 'View GitHub',
       // Image captions, keyed by the path under public/projects/.
       shots: {
-        'portal-professor/notas.png': 'Grades and absences, edited inline in the grid, with the status recalculated per student.',
-        'portal-professor/dashboard.png': 'Coordinator dashboard: term metrics, grade distribution and pass rate per module.',
+        'readmissao-sus/hospitais.png': 'Observed/expected readmission ratio per hospital with 95% CI: orange above expected, grey compatible.',
+        'farmacovigilancia/painel.png': 'Signal dashboard: semaglutide events with cases, PRR, ROR, 95% intervals and χ².',
+        'farmacovigilancia/forest-plot.png': 'Log-scale forest plot of the 20 most reported events with each PRR’s 95% CI.',
+        'health-project/panorama.png': 'Overview tab: cohort indicators and readmission rate by prior admissions and discharge destination.',
+        'health-project/desempenho.png': 'Performance tab: test metrics, risk bands, calibration and model comparison.',
         'nielsen-analytics/dashboard.png': 'The report the CLI generates: violations per step, severity and the evidence Playwright captured.',
         'nielsen-analytics/achados.png': 'The violation list for a single step: Nielsen heuristic, severity, element selector and the suggested code fix.',
-        'mirai/chat.png': 'The AI building a basket within budget, with the reasoning behind each product.',
         'entregadores/dashboard.png': 'Operations dashboard: total deliveries, success rate, average time and the best-performing drivers.',
         'entregadores/mapa.png': 'Route heat map on Leaflet: pickups, deliveries and density across Dublin postal districts.',
       },
       items: {
-        'portal-professor': {
-          category: 'Full-stack · Web app',
-          title: 'Portal do Professor',
+        'readmissao-sus': {
+          category: 'Data · Machine Learning · Health',
+          title: 'Readmissão SUS',
           description:
-            'Academic system to manage students, subjects, grades and absences, with three access roles (admin, coordinator and teacher).',
+            'Predicts unplanned 30-day hospital readmission from 940k public discharges in the Brazilian public health system (SIH/SUS, Pernambuco), compares hospitals with risk adjustment and emits a FHIR discharge summary following the national (RNDS) profiles.',
           highlights: [
-            'Three access roles with distinct permissions',
-            'JWT auth + Row-Level Security on Supabase',
-            '157 automated tests (pytest) and CI with GitHub Actions',
-            'Docker Compose deploy and a live demo on Vercel',
+            'ROC-AUC 0.79 on a year the model never saw (2024)',
+            'Leakage investigation: the first 0.84 was too good',
+            'FHIR R4 discharge summary checked with the HL7 validator',
+            '180 pytest tests and documented method decisions',
           ],
           detail: {
             tagline:
-              'A legacy academic system rebuilt off Flask, SQLite and Bootstrap onto React, FastAPI and Postgres, with authorization enforced in two layers.',
+              'Public SUS data with no national ID: find the same person across admissions, predict who comes back and deliver the result as a FHIR document.',
             summary: [
-              'The Portal started from a system the school already ran, written in Flask with SQLite and Bootstrap 5. The goal was to rebuild the foundation without losing the business rules: React with TypeScript on the front, FastAPI on the back and Supabase (PostgreSQL) for data.',
-              'There are three roles with different scopes. Admin manages users, terms and the audit log. Coordinator handles the modules, students and imports for a term. Professor sees only their own modules. Each role gets its own set of routes, and the difference between them is enforced on the server, not just in the UI.',
+              'The project downloads the reduced hospital admission records (AIH) of Pernambuco for 2023 and 2024 straight from the DATASUS FTP and builds a base of 940,139 discharges. Of those, 5.5% return unplanned within 30 days. The model trains on 2023 and is tested on the 420,746 discharges of 2024, as it would be in use.',
+              'The first result was ROC-AUC 0.84, too high for the problem. I investigated and the excess came from scheduled returns (chemotherapy, staged surgery) and administrative records from the same hospital. Removing them from the target brought it to 0.79: the honest number. It is the second version of Health-Project, now with Brazilian data and interoperability.',
             ],
             how: [
               {
-                t: 'Sign-in through Supabase Auth',
-                d: 'Authentication happens in Supabase. The JWT comes back to the front-end and travels with every API call.',
+                t: 'DATASUS data',
+                d: 'SIH-RD files are downloaded from the FTP, read with pyreaddbc, stored as Parquet and assembled in a DuckDB database with versioned SQL: staging, admissions, cohort, episodes and features.',
               },
               {
-                t: 'Server-side token validation',
-                d: 'FastAPI verifies the JWT signature on every request using the Supabase JWKS (RS256 and ES256, with HS256 kept for compatibility). Nothing is served just because the client asked for it.',
+                t: 'Linkage without an ID',
+                d: 'The public base has no national ID. The same person is found through a deterministic key (birth date, sex, postal code and city), stored only as a salted SHA-256 hash. Collisions are measured and flagged.',
               },
               {
-                t: 'Authorization in two layers',
-                d: 'A FastAPI dependency rejects the wrong role before the handler runs. Underneath it, Postgres Row Level Security rejects again, this time in the database. A professor who got past the first layer still could not read another module data.',
+                t: 'Temporal validation',
+                d: 'Logistic Regression, Random Forest and XGBoost, with cross-validation grouped by person. XGBoost won and is well calibrated, with a mean error of 0.4 percentage points. The leakage investigation runs on every training.',
               },
               {
-                t: 'Direct writes locked down',
-                d: 'The last migration revokes PostgREST write access for the anon and authenticated roles. Every change goes through the backend, which holds the service role key and never exposes it to the client.',
+                t: 'Risk-adjusted hospitals',
+                d: 'A model without the hospital estimates how many readmissions each one would have with similar patients. Of the 193 hospitals with at least 100 discharges, 28 sit above expected and 39 below, with 95% CIs.',
               },
               {
-                t: 'Caching and forms on the front',
-                d: 'TanStack Query handles caching, invalidation and refetching. Forms use React Hook Form with a Zod schema, so an out-of-range grade never leaves the browser.',
+                t: 'FHIR discharge summary',
+                d: 'Each discharge becomes a FHIR R4 Bundle with the RNDS and SES-GO profiles. A FastAPI service returns the document together with the risk. Nothing is sent to RNDS: validation is local, with the official HL7 validator in Docker.',
               },
             ],
             stack: [
               {
-                g: 'Front-end',
-                items: [
-                  { n: 'React 18 + TypeScript', d: 'SPA with lazy routes and a role-guarded protected route.' },
-                  { n: 'Vite', d: 'Dev server and build.' },
-                  { n: 'Tailwind + shadcn/ui', d: 'Foundation for the UI components.' },
-                  { n: 'TanStack Query v5', d: 'Server cache, invalidation and refetching.' },
-                  { n: 'React Hook Form + Zod', d: 'Client-side form validation.' },
-                  { n: 'Recharts', d: 'Grade distribution chart on the dashboard.' },
-                ],
-              },
-              {
-                g: 'Back-end',
-                items: [
-                  { n: 'FastAPI 0.115', d: 'REST API with Swagger generated at /api/docs.' },
-                  { n: 'Pydantic v2', d: 'Request and response schemas, grade rounding and clamping.' },
-                  { n: 'supabase-py 2.8', d: 'Access to Postgres and the Admin API.' },
-                  { n: 'JWT via JWKS', d: 'Public-key signature validation on every request.' },
-                ],
-              },
-              {
                 g: 'Data',
                 items: [
-                  { n: 'Supabase PostgreSQL', d: 'Database and authentication.' },
-                  { n: 'Row Level Security', d: 'Granular per-role policies on every table.' },
-                  { n: '11 SQL migrations', d: 'Schema, RLS, medical certificates, absences, audit log, transactional RPC, CHECK constraints and search indexes.' },
+                  { n: 'DuckDB + SQL', d: 'Local database with versioned SQL for each step.' },
+                  { n: 'Parquet + pyreaddbc', d: 'Reads the DATASUS .dbc files into columnar storage.' },
                 ],
               },
               {
-                g: 'Quality and deploy',
+                g: 'Model',
                 items: [
-                  { n: 'pytest 8.3', d: '157 backend tests across 26 files.' },
-                  { n: 'vitest', d: 'Front-end tests.' },
-                  { n: 'GitHub Actions', d: 'CI with a 50% minimum coverage gate.' },
-                  { n: 'Docker Compose', d: 'Brings the front and back up together for local runs.' },
+                  { n: 'scikit-learn + XGBoost', d: 'Three candidates, grouped cross-validation and temporal validation.' },
+                  { n: 'Permutation importance', d: 'Shows which features carry the signal.' },
+                ],
+              },
+              {
+                g: 'Interoperability',
+                items: [
+                  { n: 'FHIR R4', d: 'RNDS profiles and the SES-GO discharge summary.' },
+                  { n: 'HL7 validator in Docker', d: 'Pinned version and digest, no Java install on Windows.' },
+                ],
+              },
+              {
+                g: 'Service and quality',
+                items: [
+                  { n: 'FastAPI', d: 'Discharge summary with the readmission probability.' },
+                  { n: 'Streamlit + Plotly', d: 'Observed/expected ratio per hospital.' },
+                  { n: 'pytest', d: '180 tests, plus integration tests against the validator.' },
                 ],
               },
             ],
             build: [
               {
-                t: 'Data model and permissions',
-                d: 'Eleven versioned migrations, from creating the schema to locking down direct writes. The RLS policies are granular per role, not a using(true) placeholder.',
+                t: 'I distrusted the good number',
+                d: 'A ROC-AUC above 0.80 is treated as suspicious. I tested feature by feature and group by group until I found the source, and changed the target definition instead of hiding the problem.',
               },
               {
-                t: 'An API whose authorization is tested',
-                d: 'I wrote the routers for users, terms, modules, students, grades, attendance, medical certificates, reports, exports and auditing, plus the tests that prove the isolation: a professor cannot read a student from another module, a request with no token returns 403 and an invalid token returns 401.',
+                t: 'I recorded every decision',
+                d: 'Linkage, FHIR profile, contiguous records, scheduled returns and risk adjustment became numbered decisions in docs/decisoes.md, with the numbers before and after.',
               },
               {
-                t: 'Grade calculation and classification',
-                d: 'Final average and the classification into passed, retake or failed-by-absence, with tests covering the boundary values.',
+                t: 'I protected the data',
+                d: 'The key is only a salted hash, no raw data goes into git and no per-patient prediction is stored. Patient and practitioner in the FHIR output are synthetic.',
               },
               {
-                t: 'CSV import that survives real files',
-                d: 'A parser tolerant of BOM, semicolons and Latin-1, with a dry run before writing. On export I neutralize formulas so the file cannot turn into CSV injection when someone opens it in Excel.',
+                t: 'I wrote down the limits',
+                d: 'The README states what the model cannot see (clinical severity, admissions outside SUS) and why the hospital table points where to look, not a quality ranking.',
+              },
+            ],
+          },
+        },
+        farmacovigilancia: {
+          category: 'Data · Health · Statistics',
+          title: 'GLP-1 Pharmacovigilance',
+          description:
+            'Detects adverse-event signals for GLP-1 agonists (semaglutide, tirzepatide and others) across 1.5 million reports in FAERS, the FDA database, using PRR, ROR and a Streamlit dashboard.',
+          highlights: [
+            '1.5 million deduplicated cases across 4 FAERS quarters',
+            'Free-text drug names normalized (0.0019% unmapped)',
+            'PRR, ROR and χ² in DuckDB SQL, checked against SciPy',
+            'Recovers known signals such as pancreatitis and GI events',
+          ],
+          detail: {
+            tagline:
+              'Which drug–event pairs show up in reports more than expected? And does the method recover what is already known about GLP-1 drugs?',
+            summary: [
+              'FAERS collects the spontaneous adverse-event reports the FDA receives. The project downloads four quarters (2025Q4 to 2026Q3), deduplicates the cases, normalizes drug names and computes disproportionality measures for every active ingredient and event pair.',
+              'In the output, nausea, vomiting, constipation, cholelithiasis and pancreatitis show up as signals for semaglutide, which matches what is known. The project always speaks of signals, never cause or risk: spontaneous reports do not measure incidence.',
+            ],
+            how: [
+              {
+                t: 'Staged pipeline',
+                d: 'Download, ingestion, deduplication, normalization, signals and report are separate commands. Each reads the previous output and can run again with no side effects.',
               },
               {
-                t: 'Role-specific interface',
-                d: 'Sidebar, protected routes and the grade-entry and attendance screens, editing inline in the grid instead of one form per student.',
+                t: 'Deduplication',
+                d: 'The same case appears in several quarters. The highest version of each caseid is kept with a defined tie-break, and cases the FDA deleted are dropped. 1,514,612 distinct cases become 1,510,804, one per row.',
+              },
+              {
+                t: 'Drug normalization',
+                d: 'Drug names are free text. Stem and brand rules solve almost everything, the NLM RxNav API handles the rest and RapidFuzz catches typos. Of 212k candidate rows, 4 are left without an ingredient.',
+              },
+              {
+                t: 'Signal measures',
+                d: 'For each pair, a 2×2 table of cases yields PRR, ROR, 95% intervals and Yates-corrected χ², all in DuckDB SQL. Signals by the Evans criterion and by the ROR interval.',
+              },
+              {
+                t: 'Reproducible numbers',
+                d: 'Every number in the README comes from a module that generates and rewrites that block. No number is typed by hand.',
+              },
+            ],
+            stack: [
+              {
+                g: 'Data',
+                items: [
+                  { n: 'DuckDB', d: '2×2 tables and measures computed in SQL.' },
+                  { n: 'Parquet', d: 'One table per quarter plus the clean base.' },
+                ],
+              },
+              {
+                g: 'Normalization',
+                items: [
+                  { n: 'RxNav (NLM)', d: 'Resolves the ingredient when the rules miss, with a cache.' },
+                  { n: 'RapidFuzz', d: 'Approximate token matching against names and brands.' },
+                ],
+              },
+              {
+                g: 'Interface and quality',
+                items: [
+                  { n: 'Streamlit', d: 'Dashboard with a signal filter and a log-scale forest plot.' },
+                  { n: 'pytest + ruff', d: '97 tests on small handmade data, no internet needed.' },
+                ],
+              },
+            ],
+            build: [
+              {
+                t: 'I checked the statistics',
+                d: 'Tests compute PRR, ROR, CI and χ² on a handmade table and compare them with SciPy. The program stops if the 2×2 does not add up to the universe.',
+              },
+              {
+                t: 'I handled zero cells without inventing',
+                d: 'No Haldane correction: what is undefined stays null and counts as "no signal", instead of becoming a number that looks real.',
+              },
+              {
+                t: 'I listed the biases',
+                d: 'Notoriety, the Weber effect, masking and confounding by indication are in the README, together with the project’s own limitations.',
               },
             ],
           },
@@ -921,166 +967,74 @@ export const translations = {
             ],
           },
         },
-        'e-do': {
-          category: 'Public health · AI · API',
-          title: 'e-DO — AI engine for the digital death certificate',
+        'health-project': {
+          category: 'Machine Learning · Health',
+          title: 'Health-Project — Hospital readmission',
           description:
-            'The AI service of a proposal to digitize the death certificate in the Brazilian public health system (SUS): natural-language ICD-11 search, causal-chain validation and a clinical assistant powered by Gemini, exposed through a FastAPI service.',
+            'A machine learning pipeline that estimates whether a patient with diabetes returns to hospital within 30 days, with a FastAPI service, a Streamlit dashboard and SHAP explanations.',
           highlights: [
-            'Natural-language ICD-11 search with a confidence score',
-            'Causal-chain validation with clinical and biological rules',
-            'Gemini assistant that suggests and explains codes',
-            'Documented FastAPI service with pytest and Docker',
+            '99k encounters from the public UCI dataset',
+            'Cross-validation grouped by patient, no leakage',
+            'Calibrated probabilities and a threshold tied to team capacity',
+            'API, five-tab dashboard and 49 pytest tests',
           ],
           detail: {
             tagline:
-              'Death certificates in Brazil are still paper. This service is the part that understands what the physician wrote and checks whether the sequence of causes makes sense.',
+              'From raw data to a decision the discharge team can use: who to follow up, given the capacity it has.',
             summary: [
-              'e-DO is a proposal to digitize the death certificate for SUS, built by a team of three inside TeleClinic, our own initiative for public-health projects. I owned the AI service: the Python microservice the back-end calls to code causes of death and validate the certificate before it moves on.',
-              'The physician types "heart attack" and gets the matching ICD-11 code with a confidence score. The chain of causes then goes through structural, logical and biological rules, and a Gemini assistant explains what is inconsistent. The code table used during development is a script-generated sample, not the full official table.',
+              'The project uses the Diabetes 130-US hospitals dataset (UCI, 1999–2008): 99,343 encounters from 69,990 patients. It compares three models, picks the winner with cross-validation grouped by patient and saves the pipeline with its decision threshold.',
+              'XGBoost reached ROC-AUC 0.68 on the test set, typical for this dataset. The README says so plainly: the model ranks risk, but about 1 in 5 alerts is a real readmission. This was the first version; Readmissão SUS redoes the problem with Brazilian data.',
             ],
             how: [
               {
-                t: 'ICD-11 search',
-                d: 'Codes are loaded into memory at startup and searched with RapidFuzz: three characters minimum, five results at most, score from 0 to 100. Target response under 500 ms, with a one-hour cache for repeated queries.',
+                t: 'Cohort and features',
+                d: 'Discharges by death are removed. Diagnoses become ICD-9 groups, and feature engineering is the first step of the saved pipeline, so training and inference run the same code.',
               },
               {
-                t: 'Causal-chain validation',
-                d: 'Each cause has a type, such as immediate or underlying, and an approximate interval. The service checks structure, the logical order between causes and biological rules: a maternal cause in a male patient or outside the fertile age range, an age incompatible with the declared cause.',
+                t: 'Split by patient',
+                d: 'No patient appears in both train and test. Selection uses 5-fold cross-validation grouped by patient, and the threshold maximizes F1 on out-of-fold predictions.',
               },
               {
-                t: 'Gemini assistant',
-                d: 'Endpoints for chat, ICD suggestion from a description, chain validation with a written explanation, clinical-text interpretation and code explanation. Model gemini-1.5-flash at a low temperature, for predictable answers.',
+                t: 'API',
+                d: 'POST /predict takes the raw fields of an encounter and returns the probability and the decision. Negative counts or unknown keys get a 422.',
               },
               {
-                t: 'API contract',
-                d: 'FastAPI with Pydantic schemas for input and output, auto-generated Swagger and health, readiness and liveness endpoints for Kubernetes. The two Node.js back-ends on the team consume this contract.',
-              },
-              {
-                t: 'Tests',
-                d: 'A pytest suite covering search, validation, data integrity, integration scenarios and the phase-three rules, with coverage measured.',
+                t: 'Dashboard',
+                d: 'Five tabs: where readmission concentrates, risk factors, model performance, threshold and capacity, and one patient’s risk with the features that weighed most.',
               },
             ],
             stack: [
+              {
+                g: 'Model',
+                items: [
+                  { n: 'scikit-learn + XGBoost', d: 'Logistic Regression, Random Forest and XGBoost compared.' },
+                  { n: 'SHAP', d: 'Global and per-prediction explanations.' },
+                ],
+              },
               {
                 g: 'Service',
                 items: [
-                  { n: 'Python + FastAPI', d: 'Async API with generated OpenAPI docs.' },
-                  { n: 'Pydantic', d: 'Validation and serialization of every input and output.' },
-                  { n: 'RapidFuzz', d: 'Fuzzy search over the in-memory ICD-11 codes.' },
-                  { n: 'Loguru', d: 'Structured logs with a per-environment level.' },
+                  { n: 'FastAPI', d: 'Prediction endpoint and health check.' },
+                  { n: 'Streamlit + Altair', d: 'Dashboard with filters and a data table under each chart.' },
                 ],
               },
               {
-                g: 'AI',
-                items: [
-                  { n: 'Google Gemini API', d: 'Chat, ICD suggestion, explained validation and clinical-text interpretation.' },
-                ],
-              },
-              {
-                g: 'Operations',
-                items: [
-                  { n: 'Docker + Docker Compose', d: 'Non-root container plus a dev profile with hot reload.' },
-                  { n: 'Health checks', d: 'Readiness and liveness endpoints for Kubernetes.' },
-                  { n: 'pytest', d: 'Search, validation, data and integration tests, with coverage.' },
-                ],
+                g: 'Quality',
+                items: [{ n: 'pytest', d: '49 tests on synthetic data, independent of the dataset.' }],
               },
             ],
             build: [
               {
-                t: 'I kept rules apart from AI',
-                d: 'Causal-chain validation is deterministic code with explicit rules. Gemini comes afterwards, to explain and suggest, never to decide whether the certificate is valid.',
+                t: 'I avoided the classic leak',
+                d: 'The same patient in train and test inflates results on this dataset. Split and validation are grouped by patient from the start.',
               },
               {
-                t: 'I kept the search in memory',
-                d: 'The code table fits in RAM and latency matters more than the flexibility of a database. Loading at startup and searching with RapidFuzz meets the 500 ms target with no extra infrastructure.',
+                t: 'I kept probabilities honest',
+                d: 'No class weights, so the probability stays interpretable. Across ten test bins, predicted is within 2 points of observed.',
               },
               {
-                t: 'I wrote the contract before the consumers',
-                d: 'The Pydantic schemas and the Swagger were the agreement with the other two developers on the team. Each integrated against the docs, without depending on conversation.',
-              },
-              {
-                t: 'I made the dataset swappable',
-                d: 'The ICD-11 table in use is a script-generated sample. The loader accepts the official CSV table when it arrives, with no change to the search.',
-              },
-            ],
-          },
-        },
-        mirai: {
-          category: 'AI · Full-stack',
-          title: 'Mirai — AI Shopping Assistant',
-          description:
-            'A digital personal shopper for purchase optimization and personal finance: users chat with an AI that searches real-time prices and builds a “Smart Basket”.',
-          highlights: [
-            'Conversational AI for product recommendations',
-            'Real-time price search (SerpApi)',
-            'Smart Basket: create, save and manage lists',
-            'FastAPI back-end with an LLM (Groq)',
-          ],
-          detail: {
-            tagline:
-              'Replaces the search form with a conversation: you say what you need and your budget, the AI looks up real prices and assembles the list.',
-            summary: [
-              'Instead of filtering product by product, you describe the need and how much you can spend. The AI returns a list with the reasoning behind each item, not just a product name.',
-              'What makes it different is that recommendations are tied to real prices. The search happens at query time, so suggestions are not locked to a stale catalog, and the result becomes a saved list: the Smart Basket.',
-            ],
-            how: [
-              {
-                t: 'The conversation on the front',
-                d: 'Next.js and React with Tailwind. The chat sits in the center of the screen and recommendations appear right below the answer, each product with the reason it was picked.',
-              },
-              {
-                t: 'Reading the request',
-                d: 'The FastAPI back-end sends the conversation to an LLM hosted on Groq, which extracts what the user wants, the budget ceiling and the stated constraints.',
-              },
-              {
-                t: 'Real-time pricing',
-                d: 'Once the items are settled, SerpApi searches for offers at query time and returns the prices that feed the recommendation.',
-              },
-              {
-                t: 'Smart Basket',
-                d: 'Lists can be created, saved and managed, persisted in SQLite.',
-              },
-            ],
-            stack: [
-              {
-                g: 'Front-end',
-                items: [
-                  { n: 'Next.js + React', d: 'Application and routing.' },
-                  { n: 'Tailwind CSS', d: 'Styling and chat layout.' },
-                ],
-              },
-              {
-                g: 'Back-end',
-                items: [
-                  { n: 'FastAPI + Python', d: 'API for the conversation and the basket.' },
-                  { n: 'SQLite', d: 'Persistence for saved lists.' },
-                ],
-              },
-              {
-                g: 'AI and data',
-                items: [
-                  { n: 'Groq API', d: 'LLM behind the conversation, chosen for low response latency.' },
-                  { n: 'SerpApi', d: 'Real-time price search.' },
-                ],
-              },
-              {
-                g: 'Infra',
-                items: [{ n: 'Docker', d: 'Packages front and back so they run the same anywhere.' }],
-              },
-            ],
-            build: [
-              {
-                t: 'I shaped the conversation flow',
-                d: 'The AI asks follow-up questions before recommending, so it can settle quantity, brand and budget without forcing the user through a form.',
-              },
-              {
-                t: 'I tied recommendations to price',
-                d: 'The LLM answer only becomes a suggestion after passing through price lookup, so the list fits the budget the user stated.',
-              },
-              {
-                t: 'I built the Smart Basket',
-                d: 'The conversation ends in something that persists: a saved, editable, retrievable list, instead of an answer that disappears when the tab closes.',
+                t: 'I tied the threshold to operations',
+                d: 'The capacity tab answers how many readmissions the team catches per thousand discharges, given how many patients it can follow.',
               },
             ],
           },

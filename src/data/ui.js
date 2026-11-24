@@ -26,7 +26,7 @@ export const ui = {
     role: 'Desenvolvedor Full-stack',
     bio: [
       { t: 'Bacharel em Ciência da Computação pela CESAR School, em Recife. Hoje sou front-end na Seaway; fora dela construo produtos com dados e IA, como o ' },
-      { slug: 'portal-professor', t: 'Portal do Professor' },
+      { slug: 'readmissao-sus', t: 'Readmissão SUS' },
       { t: ' e o ' },
       { slug: 'nielsen-analytics', t: 'Nielsen Analytics' },
       { t: '.' },
@@ -63,7 +63,7 @@ export const ui = {
     role: 'Full-stack Developer',
     bio: [
       { t: 'Computer Science graduate from CESAR School, in Recife, Brazil. I work as a front-end developer at Seaway, and on my own time I build data and AI products such as ' },
-      { slug: 'portal-professor', t: 'Portal do Professor' },
+      { slug: 'readmissao-sus', t: 'Readmissão SUS' },
       { t: ' and ' },
       { slug: 'nielsen-analytics', t: 'Nielsen Analytics' },
       { t: '.' },

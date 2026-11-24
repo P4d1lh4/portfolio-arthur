@@ -47,7 +47,7 @@ src/
 - **Textos:** `src/context/LanguageContext.js` (PT e EN lado a lado); textos curtos da interface em `src/data/ui.js`.
 - **Projetos:** `src/data/projects.js`. Só entra no site quem tem `status: 'published'`.
   Para mostrar um projeto pronto (ex. `entregadores`), mude `status` para `'published'`.
-- **Screenshot de projeto:** coloque a imagem em `public/projects/` (ex. `portal-professor.png`)
+- **Screenshot de projeto:** coloque a imagem em `public/projects/` (ex. `readmissao-sus/hospitais.png`)
   e aponte o campo `image` do projeto para o nome do arquivo. Sem imagem → placeholder automático.
 - **Links quebrados:** botões só aparecem quando `repoUrl`/`demoUrl` existem — nunca há link morto.
 - **Currículo:** substitua `public/Arthur-Padilha-CV.pdf` para atualizar o download.
