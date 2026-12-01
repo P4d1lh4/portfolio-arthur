@@ -4,6 +4,7 @@ import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import useTheme from './hooks/useTheme';
 import Island from './components/Island/Island';
 import Footer from './components/Footer';
+import CityBackground from './components/CityBackground/CityBackground';
 import Home from './pages/Home';
 import ProjectDetail from './pages/ProjectDetail';
 
@@ -27,6 +28,7 @@ function AppContent() {
 
   return (
     <>
+      <CityBackground />
       <a className="skip-link" href="#conteudo">{t.nav.skip}</a>
       <Island theme={theme} toggleTheme={toggleTheme} />
       <main id="conteudo">

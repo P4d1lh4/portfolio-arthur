@@ -184,7 +184,8 @@ ul, ol { list-style: none; }
   align-items: center;
   justify-content: space-between;
   gap: 8px 20px;
-  padding-block: 40px 56px;
+  /* Bottom room so the city's street shows below the footer at the end of the page. */
+  padding-block: 40px 150px;
   margin-top: 24px;
   font-size: 0.8rem;
   color: var(--ink-3);
