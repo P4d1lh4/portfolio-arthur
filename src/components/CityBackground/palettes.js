@@ -1,0 +1,43 @@
+/** Colors per site theme. Layers go back to front and match LAYER_SHAPES in skyline.js. */
+export const PALETTES = {
+  dark: {
+    night: true,
+    sky: ['#03040a', '#0d1226', '#2a1c2c'],
+    layers: [
+      { color: '#141a2e', window: '#f5c97a', lit: 0.1 },
+      { color: '#0c1020', window: '#ffd28c', lit: 0.16 },
+      { color: '#06070e', window: '#ffe0a6', lit: 0.2 },
+    ],
+    sidewalk: '#1a1a22',
+    curb: '#26262f',
+    road: '#0c0c12',
+    lane: 'rgba(255, 220, 150, 0.35)',
+    lamp: '#2a2a33',
+    carBodies: ['#2b3040', '#3a2a35', '#24352f', '#3b3b44'],
+    people: 3,
+    clothes: ['#3a4a6b', '#5a3a4a', '#3d5a4a'],
+    skin: ['#8a6a55', '#6b4f3e', '#a3826a'],
+    legs: '#15151c',
+  },
+  light: {
+    night: false,
+    sky: ['#4fa8e6', '#9fd4f5', '#e6f5fe'],
+    layers: [
+      { color: '#b4c6d8', window: '#e4f0fa', lit: 0.5 },
+      { color: '#93a9c0', window: '#d6e8f6', lit: 0.55 },
+      { color: '#6e859c', window: '#c8def0', lit: 0.6 },
+    ],
+    cloud: 'rgba(255, 255, 255, 0.92)',
+    bird: '#2c3e50',
+    sidewalk: '#c4c9d0',
+    curb: '#a7adb6',
+    road: '#4b5059',
+    lane: 'rgba(255, 255, 255, 0.85)',
+    lamp: '#5d6470',
+    carBodies: ['#e4572e', '#3f88c5', '#f2c14e', '#2bb673', '#f4f4f4', '#7b5ea7'],
+    people: 9,
+    clothes: ['#e4572e', '#3f88c5', '#2bb673', '#f2c14e', '#7b5ea7', '#1f2937'],
+    skin: ['#f1c27d', '#c68642', '#8d5524', '#e0ac69'],
+    legs: '#2a2f3a',
+  },
+};
