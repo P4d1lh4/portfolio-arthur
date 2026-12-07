@@ -557,7 +557,7 @@ export const translations = {
         {
           role: 'Desenvolvedor Full-stack (Estágio)',
           company: 'WebStar',
-          period: 'Mai 2025 — Jul 2025',
+          period: 'Mai 2025 — Jun 2025',
           description:
             'APIs RESTful em Node.js/Express, interfaces em React e integração com bancos de dados SQL e NoSQL, atuando em time ágil.',
         },
@@ -1150,7 +1150,7 @@ export const translations = {
         {
           role: 'Full-stack Developer (Internship)',
           company: 'WebStar',
-          period: 'May 2025 — Jul 2025',
+          period: 'May 2025 — Jun 2025',
           description:
             'RESTful APIs in Node.js/Express, React interfaces and SQL/NoSQL database integration, working in an agile team.',
         },
